@@ -56,7 +56,7 @@ dev = [
 m3-visual = [
   "open-clip-torch>=2.24",
   "torch>=2.13",
-  "Pillow>=12.3",
+  "Pillow>=13.0",
   "numpy>=1.26",
   # >=5.8 ships the `minicpmv4_6` model type; `florence2` landed in 4.57.
   # Also required by open_clip HFTokenizer for SigLIP models.
