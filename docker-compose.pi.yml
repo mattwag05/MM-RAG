@@ -44,6 +44,8 @@ services:
       timeout: 10s
       retries: 5
       start_period: 60s
+    labels:
+      - autoheal=true
 
   mmrag-worker:
     image: mmrag:0.1.0
