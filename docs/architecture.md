@@ -199,6 +199,10 @@ REST-only (not exposed to MCP clients): `reindex`, `retry`,
   `mmrag-mcp`, and `mmrag-worker` against one `/data` volume. Only MCP HTTP
   is published; REST stays off the tailnet-facing Compose path. Ingest is
   queue-only in `mmrag-mcp` for this profile.
+  Ops: mmrag-mcp publishes 8766 on the tailnet IP, so a reboot that loses the
+  docker-vs-tailscaled race kills the endpoint (exit 128, no auto-retry; seen
+  2026-11-29, restored 2026-12-01). It is labeled `autoheal=true`; the
+  autoheal daemon on pironman restarts it once the bind can succeed.
 
 ### Deployment reference
 
