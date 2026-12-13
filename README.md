@@ -155,7 +155,9 @@ on disk under `~/.local/share/mmrag/assets/<content_hash>/`.
 For local development and agent work, run `make test-lite` in an existing
 development environment. It disables Hugging Face downloads and uv sync,
 skips the M3 visual group and skips tests using real speech recognition.
-It still runs the mocked transcription tests.
+It still runs the mocked transcription tests. CI installs dependencies first,
+then runs this target in a separate Linux network namespace with empty
+Hugging Face and Torch caches. The job fails if either cache gains files.
 
 Run `make test` in CI or when you explicitly want the full integration suite.
 It can download model weights on first use. For changes to vision or speech,

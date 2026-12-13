@@ -37,6 +37,55 @@ jobs:
       - name: ruff format --check
         run: uv run --frozen --extra dev ruff format --check src tests scripts
 
+  test-lite:
+    name: make test-lite (offline, empty model cache)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
+
+      - name: Install media tools and locked development dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg libgl1 libglib2.0-0 libgomp1 tesseract-ocr espeak-ng
+          UV_PROJECT_ENVIRONMENT=.venv.nosync uv sync --frozen --extra dev
+
+      - name: Run lightweight tests without network or cached weights
+        run: |
+          # Create a private network namespace, then drop privileges before running project code.
+          sudo unshare --net -- /usr/bin/setpriv --reuid="$(id -u)" --regid="$(id -g)" \
+            --clear-groups --no-new-privs /usr/bin/env HOME="$HOME" PATH="$PATH" /bin/bash -eu <<'OFFLINE'
+          cache=$(mktemp -d)
+          export HF_HOME="$cache/hf" TORCH_HOME="$cache/torch" XDG_CACHE_HOME="$cache/xdg"
+          export HF_HUB_CACHE="$HF_HOME/hub" HUGGINGFACE_HUB_CACHE="$HF_HOME/hub"
+          mkdir -p "$HF_HUB_CACHE" "$TORCH_HOME"
+          python3 - <<'PY'
+          import errno
+          import os
+          import socket
+          from pathlib import Path
+
+          if os.geteuid() == 0 or socket.if_nameindex() != [(1, "lo")]:
+              raise SystemExit("Expected an unprivileged process with only loopback")
+          with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+              if sock.connect_ex(("192.0.2.1", 443)) != errno.ENETUNREACH:
+                  raise SystemExit("Expected no route out of the test namespace")
+          for name in ("HF_HUB_CACHE", "TORCH_HOME"):
+              if any(Path(os.environ[name]).iterdir()):
+                  raise SystemExit(f"{name} must start empty")
+          print("Network isolated and model caches empty")
+          PY
+          make test-lite
+          if find "$HF_HOME" "$TORCH_HOME" -type f -print -quit | grep -q .; then
+            echo "Unexpected files in model caches" >&2
+            exit 1
+          fi
+          OFFLINE
+
   test:
     name: pytest (m3-visual, cpu torch)
     runs-on: ubuntu-latest
