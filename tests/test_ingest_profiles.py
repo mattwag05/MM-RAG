@@ -38,6 +38,7 @@ def test_transcript_only_drops_exactly_the_visual_stages() -> None:
 
 
 @pytest.mark.asyncio
+@pytest.mark.real_asr
 async def test_transcript_only_ingest_writes_no_frames(isolated_data_dir: Path) -> None:
     """The visual stages are the expensive half; transcript_only must leave no
     frames behind while still producing the scene structure."""
@@ -69,6 +70,7 @@ async def test_transcript_only_ingest_writes_no_frames(isolated_data_dir: Path) 
 
 
 @pytest.mark.asyncio
+@pytest.mark.real_asr
 async def test_transcript_only_still_supports_transcript_search(
     isolated_data_dir: Path, speech_mp4: Path
 ) -> None:

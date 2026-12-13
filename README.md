@@ -152,9 +152,14 @@ on disk under `~/.local/share/mmrag/assets/<content_hash>/`.
 
 ### Run the tests
 
-```bash
-make test
-```
+For local development and agent work, run `make test-lite` in an existing
+development environment. It disables Hugging Face downloads and uv sync,
+skips the M3 visual group and skips tests using real speech recognition.
+It still runs the mocked transcription tests.
+
+Run `make test` in CI or when you explicitly want the full integration suite.
+It can download model weights on first use. For changes to vision or speech,
+check the full suite before relying on those features.
 
 Test fixtures (a 3 s `mp4`, a 3 s `wav`, a 320×240 `png`) are generated on
 first run via `ffmpeg lavfi` sources into `tests/fixtures/` and gitignored.

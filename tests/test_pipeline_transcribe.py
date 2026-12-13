@@ -73,6 +73,7 @@ async def test_transcribe_with_no_scenes_leaves_scene_idx_none(monkeypatch) -> N
 
 
 @pytest.mark.asyncio
+@pytest.mark.real_asr
 async def test_transcribe_real_asr_on_speech_fixture(speech_wav: Path) -> None:
     """Integration test: real onnx-asr model on a TTS-generated clip.
 

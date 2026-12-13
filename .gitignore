@@ -59,9 +59,11 @@ node_modules/
 # Beads / Dolt files (added by bd init)
 .beads/proxieddb/
 
-# Local agent context (not published)
+# Only publish shared project instructions at the repository root.
 CLAUDE.md
 AGENTS.md
+!/CLAUDE.md
+!/AGENTS.md
 .beads/
 
 # Native Beads bootstrap files; issue data stays in refs/dolt/data.

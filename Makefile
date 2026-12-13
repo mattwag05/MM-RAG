@@ -23,14 +23,15 @@ export UV_PROJECT_ENVIRONMENT := .venv.nosync
 # extras to non-distributable dependency-groups.)
 UV_RUN := uv run --extra dev --extra m3-visual
 
-.PHONY: help sync sync-dev sync-m3 test lint format clean init-db serve-api serve-mcp serve-mcp-http check-mcp worker eval eval-scenes eval-full bench-vlm bench-vlm-corpus bench-vlm-html docker-build docker-up docker-pi-config docker-pi-up docker-pi-down docker-pi-logs
+.PHONY: help sync sync-dev sync-m3 test test-lite lint format clean init-db serve-api serve-mcp serve-mcp-http check-mcp worker eval eval-scenes eval-full bench-vlm bench-vlm-corpus bench-vlm-html docker-build docker-up docker-pi-config docker-pi-up docker-pi-down docker-pi-logs
 
 help:
 	@echo "Targets:"
 	@echo "  make sync        # uv sync (runtime deps only)"
 	@echo "  make sync-dev    # uv sync --extra dev (runtime + test deps)"
 	@echo "  make sync-m3     # uv sync --extra dev --extra m3-visual (runtime + M3 deps)"
-	@echo "  make test        # uv run pytest -q"
+	@echo "  make test-lite   # offline local checks with installed dependencies"
+	@echo "  make test        # full suite, may download models"
 	@echo "  make lint        # uv run ruff check src tests"
 	@echo "  make format      # uv run ruff format src tests"
 	@echo "  make init-db     # create the SQLite store at MMRAG_DATA_DIR"
@@ -58,6 +59,9 @@ sync-dev:
 
 sync-m3:
 	uv sync --extra dev --extra m3-visual
+
+test-lite:
+	HF_HUB_OFFLINE=1 $(UV_RUN) --offline --no-sync python -m pytest -q -m "not m3_visual and not real_asr"
 
 test:
 	$(UV_RUN) pytest -q

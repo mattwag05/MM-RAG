@@ -98,5 +98,6 @@ filterwarnings = [
   "ignore::DeprecationWarning",
 ]
 markers = [
+  "real_asr: runs speech recognition with model weights",
   "m3_visual: requires the m3-visual optional extra (skipped when absent)",
 ]
